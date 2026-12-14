@@ -91,6 +91,8 @@ body.calm .tile.paper .cover img{animation:none}
 .tile.paper .tag{font-family:"Patrick Hand SC",sans-serif;font-size:13px;letter-spacing:.12em;color:#c0504d}
 .tile.paper h3{font-family:"Patrick Hand SC",sans-serif;font-weight:400;font-size:28px;letter-spacing:.06em;color:#3b2f2b;margin:2px 0 2px}
 .tile.paper p{font-size:15px;color:#7a6860;line-height:1.25}
+.page-odl .ptitle h2{font-family:"Patrick Hand SC",sans-serif;font-weight:400;letter-spacing:.06em;color:#f3e9d8;text-shadow:0 3px 0 #c0504d66,0 0 30px #c0504d44}
+.page-odl .ptitle .tag{font-family:"Patrick Hand SC",sans-serif;font-size:16px;letter-spacing:.12em;color:#e07a77}
 .tile.paper .feat{background:#f3e9d8;color:#c0504d;font-family:"Patrick Hand SC",sans-serif;font-size:13px;letter-spacing:.1em;box-shadow:0 2px 10px #0003;z-index:2}
 /* "night" tile: Nightmare Plushies' own look (moonlit indigo, white title with red edge, sewn button) */
 @font-face{font-family:"Griffy";src:url("fonts/griffy.woff2") format("woff2");font-display:swap}
@@ -1012,7 +1014,7 @@ function openSection(id){
   $$("[data-step]",$page).forEach(b=>b.addEventListener("click",()=>stepPage(+b.dataset.step)));
   mountVideos($page); wireStars($page);
   if(s.d.screenshots) $$("[data-shot]",$page).forEach(b=>b.addEventListener("click",()=>{ const x=s.d.screenshots[+b.dataset.shot]; $("#lb img").src=x.src; $("#lb img").alt=x.caption; $("#lb p").textContent=x.caption; $("#lb").classList.add("on"); sOk(); }));
-  if(id==="odl"){ initChapters(s.d);
+  if(id==="odl"){ w.classList.add("page-odl"); initChapters(s.d);
     const pj=$("#playJump"), gi=s.d.chapters.findIndex(c=>c.game);
     pj&&gi>=0&&pj.addEventListener("click",()=>{ $("#mainVid")._apply(gi); sOk(); $("#mainVid").scrollIntoView({behavior:save.calm?"auto":"smooth",block:"center"}); setTimeout(()=>{ const b=$("#mainVid .poster"); b&&b.click(); },save.calm?0:500); });
   }
