@@ -122,7 +122,9 @@ body.calm .tile.paper .cover img{animation:none}
 body.calm .tile.paper.memory .cover img,body.calm .fl{animation:none}
 .page-roi .ptitle h2{font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;letter-spacing:.01em;color:#f6ecdc}
 .page-roi .panel h4{color:#e8c48a}
-.roi-jam{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:12px 18px;font-size:14px;color:#d9ccb8}
+.roi-jam{display:flex;flex-wrap:wrap;gap:4px 0;align-items:baseline;margin:4px 0 22px;font-size:15px;font-style:italic;color:#d9ccb8;cursor:default}
+.roi-jam .mono{font-style:normal;margin-right:14px}
+.roi-jam span+span:not(:nth-child(2))::before{content:"·";margin:0 10px;color:#e8c48a88;font-style:normal}
 .roi-jam .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e8c48a}
 .roi-frame{background:#efe6d6;padding:12px 12px 34px;border-radius:4px;box-shadow:0 18px 50px -12px #000b;transform:rotate(-.6deg)}
 .roi-shots{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -159,6 +161,24 @@ body.calm .tile.paper.memory .cover img,body.calm .fl{animation:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
 .back{margin-bottom:18px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:11px;background:#0b0e1c99}
 .back:hover{border-color:var(--c)}
+/* previous / next page navigation */
+.ptop{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.ptop .back{margin-bottom:0}
+.pstep{display:flex;gap:8px}
+.pstep button{padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:11px;background:#0b0e1c99;transition:border-color .3s,color .3s}
+.pstep button:hover,.pstep button:focus-visible{border-color:var(--c);color:var(--c)}
+.pfoot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:34px 0 8px}
+.pfoot button{display:flex;flex-direction:column;gap:6px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:#0b0e1c99;text-align:left;transition:border-color .4s,transform .4s}
+.pfoot button.nx{text-align:right;align-items:flex-end}
+.pfoot button:hover,.pfoot button:focus-visible{border-color:var(--to);transform:translateY(-2px)}
+.pfoot small{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.pfoot b{font-size:17px;font-weight:600}
+.wrap.in-next{animation:pin-next .6s ease both}
+.wrap.in-prev{animation:pin-prev .6s ease both}
+@keyframes pin-next{from{opacity:0;transform:translateX(28px)}}
+@keyframes pin-prev{from{opacity:0;transform:translateX(-28px)}}
+body.calm .wrap.in-next,body.calm .wrap.in-prev{animation:none}
+@media (max-width:560px){.pstep span.lbl{display:none}.pfoot b{font-size:15px}}
 .ptitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-bottom:6px}
 .ptitle h2{font-size:clamp(30px,5vw,54px);line-height:1}
 .ptitle .tag{color:var(--c);font-size:12px}
@@ -849,9 +869,19 @@ function select(i,quiet){
 /* ===== PAGES ===== */
 function pageShell(s,body){
   return `<div class="wrap" style="--c:${s.c}">
-    <button class="back mono" id="backBtn">◀ Back (Esc)</button>
+    <div class="ptop"><button class="back mono" id="backBtn">◀ Back (Esc)</button>${pageStepHTML(s)}</div>
     <div class="ptitle"><h2>${esc(s.d.title)}</h2><span class="tag mono">${esc(s.tag)}</span></div>
-    <p class="lead">${esc(s.d.pitch||s.d.blurb)}</p>${body}</div>`;
+    <p class="lead">${esc(s.d.pitch||s.d.blurb)}</p>${body}${pageFootHTML(s)}</div>`;
+}
+/* neighbours wrap around: the last page's "next" is the first page */
+function pageNb(s,n){ const i=SECTIONS.indexOf(s); return SECTIONS[(i+n+SECTIONS.length)%SECTIONS.length]; }
+function pageStepHTML(s){
+  const p=pageNb(s,-1), n=pageNb(s,1);
+  return `<div class="pstep mono"><button class="mono" data-step="-1" aria-label="Previous: ${esc(p.d.title)}" title="Previous: ${esc(p.d.title)} (Shift + ←)">‹ <span class="lbl">Prev</span></button><button class="mono" data-step="1" aria-label="Next: ${esc(n.d.title)}" title="Next: ${esc(n.d.title)} (Shift + →)"><span class="lbl">Next</span> ›</button></div>`;
+}
+function pageFootHTML(s){
+  const p=pageNb(s,-1), n=pageNb(s,1);
+  return `<nav class="pfoot" aria-label="More pages"><button data-step="-1" style="--to:${p.c}"><small class="mono">‹ Previous</small><b>${esc(p.d.title)}</b></button><button class="nx" data-step="1" style="--to:${n.c}"><small class="mono">Next ›</small><b>${esc(n.d.title)}</b></button></nav>`;
 }
 function statsHTML(list){ return `<div class="stats">${list.map(([k,v])=>Array.isArray(v)?`<div class="stat list"><span class="mono">${esc(k)}</span><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<div class="stat"><span class="mono">${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>`; }
 
@@ -887,7 +917,7 @@ const BUILD = {
   roi(s){
     const d=s.d, st=d.stats.filter(([k,v])=>v);
     return pageShell(s,`
-      <div class="roi-jam panel"><span class="mono">Game jam entry</span><span>Egypt Game Jam 2026</span><span>Team of two</span><span>Prototype</span></div>
+      <div class="roi-jam"><span class="mono">Game jam entry</span><span>Egypt Game Jam 2026</span><span>Team of two</span><span>Prototype</span></div>
       <div class="two" style="margin-top:20px">
         <div class="roi-frame"><div id="roiVid"></div></div>
         <div class="panel"><h4 class="mono">Game card</h4>${statsHTML(st)}
@@ -979,6 +1009,7 @@ function openSection(id){
   show("page"); sOk();
   const w=$(".wrap",$page); w.style.position="relative";
   $("#backBtn").addEventListener("click",goHome);
+  $$("[data-step]",$page).forEach(b=>b.addEventListener("click",()=>stepPage(+b.dataset.step)));
   mountVideos($page); wireStars($page);
   if(s.d.screenshots) $$("[data-shot]",$page).forEach(b=>b.addEventListener("click",()=>{ const x=s.d.screenshots[+b.dataset.shot]; $("#lb img").src=x.src; $("#lb img").alt=x.caption; $("#lb p").textContent=x.caption; $("#lb").classList.add("on"); sOk(); }));
   if(id==="odl"){ initChapters(s.d);
@@ -993,12 +1024,23 @@ function openSection(id){
   persist();
   setHash(id);
 }
-function goHome(){
+/* stop every trailer, clip, YouTube embed and game on the page we're leaving so no sound keeps playing */
+function stopPageMedia(){
   vrObs&&vrObs.disconnect();
   if($("#lb").classList.contains("on")) closeLb();
-  /* stop every trailer, clip, YouTube embed and game on the page we're leaving so no sound keeps playing */
   $$("video",$page).forEach(v=>v.pause());
   $$("iframe",$page).forEach(f=>{ try{ f.src="about:blank"; }catch(e){} f.remove(); });
+}
+function stepPage(n){
+  if(screen!=="page"||!pageId) return;
+  const s=pageNb(SECTIONS.find(x=>x.id===pageId),n);
+  stopPageMedia();
+  cur=SECTIONS.indexOf(s); select(cur,true);
+  openSection(s.id); $page.scrollTop=0;
+  const w=$(".wrap",$page); w&&w.classList.add(n>0?"in-next":"in-prev");
+}
+function goHome(){
+  stopPageMedia();
   pageId=null; show("home"); select(cur,true); sBack();
   setHash("");
 }
@@ -1200,6 +1242,7 @@ document.addEventListener("keydown",e=>{
     else if(e.key==="Escape"){ togglePause(true); }
   } else if(screen==="page"){
     if(e.key==="Escape"||e.key==="Backspace"){ e.preventDefault(); goHome(); }
+    else if(e.shiftKey && (e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); stepPage(e.key==="ArrowRight"?1:-1); }
     else if(pageId==="odl" && e.key==="ArrowRight"){ chapStep(1); }
     else if(pageId==="odl" && e.key==="ArrowLeft"){ chapStep(-1); }
   }
@@ -1213,12 +1256,13 @@ function pollPad(){
     if(!p) continue;
     const down=(k,cond)=>{ if(cond&&!padHold[k]){ padHold[k]=1; return true; } if(!cond) padHold[k]=0; return false; };
     const L=down("L",p.buttons[14]?.pressed||p.axes[0]<-.6), R=down("R",p.buttons[15]?.pressed||p.axes[0]>.6),
-          A=down("A",p.buttons[0]?.pressed), B=down("B",p.buttons[1]?.pressed), S=down("S",p.buttons[9]?.pressed);
+          A=down("A",p.buttons[0]?.pressed), B=down("B",p.buttons[1]?.pressed), S=down("S",p.buttons[9]?.pressed),
+          LB=down("LB",p.buttons[4]?.pressed), RB=down("RB",p.buttons[5]?.pressed);
     if(creditsOpen()){ crFast=!!p.buttons[0]?.pressed&&!save.calm&&!$cr.classList.contains("done"); if(B) closeCredits(); if(S) crFinish(); }
     else if(screen==="boot"){ if(A||S) begin(); }
     else if($pause.classList.contains("on")){ if(B||S) togglePause(false); }
     else if(screen==="home"){ if(R) select(cur+1); if(L) select(cur-1); if(A) openSection(SECTIONS[cur].id); if(S) togglePause(true); }
-    else if(screen==="page"){ if(B) goHome(); if(S) togglePause(true); if(pageId==="odl"){ if(R) chapStep(1); if(L) chapStep(-1); } }
+    else if(screen==="page"){ if(B) goHome(); else if(LB) stepPage(-1); else if(RB) stepPage(1); if(S) togglePause(true); if(pageId==="odl"){ if(R) chapStep(1); if(L) chapStep(-1); } }
   }
   requestAnimationFrame(pollPad);
 }
