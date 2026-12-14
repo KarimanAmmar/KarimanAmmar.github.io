@@ -994,7 +994,11 @@ function openSection(id){
   setHash(id);
 }
 function goHome(){
-  vrObs&&vrObs.disconnect(); $$(".vr-feed video,.ms-feed video").forEach(v=>v.pause());
+  vrObs&&vrObs.disconnect();
+  if($("#lb").classList.contains("on")) closeLb();
+  /* stop every trailer, clip, YouTube embed and game on the page we're leaving so no sound keeps playing */
+  $$("video",$page).forEach(v=>v.pause());
+  $$("iframe",$page).forEach(f=>{ try{ f.src="about:blank"; }catch(e){} f.remove(); });
   pageId=null; show("home"); select(cur,true); sBack();
   setHash("");
 }
